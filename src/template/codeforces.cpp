@@ -1,4 +1,3 @@
-// include and namespace
 #include <bits/stdc++.h>
 
 #include <cassert>
@@ -704,111 +703,120 @@ template <class S, S (*op)(S, S), S (*e)()> struct segtree {
 
 }  // namespace atcoder
 
+
+#include <algorithm>
+#include <cassert>
+#include <vector>
+
+namespace atcoder {
+
+struct dsu {
+  public:
+    dsu() : _n(0) {}
+    explicit dsu(int n) : _n(n), parent_or_size(n, -1) {}
+
+    int merge(int a, int b) {
+        assert(0 <= a && a < _n);
+        assert(0 <= b && b < _n);
+        int x = leader(a), y = leader(b);
+        if (x == y) return x;
+        if (-parent_or_size[x] < -parent_or_size[y]) std::swap(x, y);
+        parent_or_size[x] += parent_or_size[y];
+        parent_or_size[y] = x;
+        return x;
+    }
+
+    bool same(int a, int b) {
+        assert(0 <= a && a < _n);
+        assert(0 <= b && b < _n);
+        return leader(a) == leader(b);
+    }
+
+    int leader(int a) {
+        assert(0 <= a && a < _n);
+        if (parent_or_size[a] < 0) return a;
+        return parent_or_size[a] = leader(parent_or_size[a]);
+    }
+
+    int size(int a) {
+        assert(0 <= a && a < _n);
+        return -parent_or_size[leader(a)];
+    }
+
+    std::vector<std::vector<int>> groups() {
+        std::vector<int> leader_buf(_n), group_size(_n);
+        for (int i = 0; i < _n; i++) {
+            leader_buf[i] = leader(i);
+            group_size[leader_buf[i]]++;
+        }
+        std::vector<std::vector<int>> result(_n);
+        for (int i = 0; i < _n; i++) {
+            result[i].reserve(group_size[i]);
+        }
+        for (int i = 0; i < _n; i++) {
+            result[leader_buf[i]].push_back(i);
+        }
+        result.erase(
+            std::remove_if(result.begin(), result.end(),
+                           [&](const std::vector<int>& v) { return v.empty(); }),
+            result.end());
+        return result;
+    }
+
+  private:
+    int _n;
+    std::vector<int> parent_or_size;
+};
+
+}  // namespace atcoder
+
 using namespace std;
 using namespace atcoder;
-
-// consts
 using ll = long long;
 using ld = long double;
-const ll INF = 1LL<<60;
-const ld PI = 3.14159265358979323846l;
-
-// macro
-#define REP(i, n) for (int i = 0; i < (n); ++i)
-#define ALL(x) (x).begin(), (x).end()
+using ull = unsigned long long;
+const ll inf = 1LL<<60;
+const ld pi = 3.141592653589793;
+const vector<int> dx = {1, 0, -1, 0};
+const vector<int> dy = {0, 1, 0, -1};
+const vector<int> dx8 = {1, 1, 0, -1, -1, -1, 0, 1};
+const vector<int> dy8 = {0, 1, 1, 1, 0, -1, -1, -1};
+#define rep(i, n) for (ll i = 0; i < (n); ++i)
+#define rrep(i, n) for (ll i = 1; i <= (n); ++i)
+#define all(x) (x).begin(), (x).end()
+#define lla(x) (x).rbegin(), (x).rend()
+#define fi first
+#define se second
+#define pb push_back
 #define Yes cout << "Yes\n"
 #define No cout << "No\n"
-#define YES cout << "YES\n"
-#define NO cout << "NO\n"
-
-// grid
-const vector<int> dx = {0, -1, 0, 1};
-const vector<int> dy = {1, 0, -1, 0};
-const vector<int> dx8 = {0, -1, -1, -1, 0, 1, 1, 1};
-const vector<int> dy8 = {1, 1, 0, -1, -1, -1, 0, 1};
-
-// modulo
 using mint = modint998244353;
 const ll MOD = 998244353;
 // using mint = modint1000000007;
 // const ll MOD = 1000000007;
-
-// input and output
-template<class T>
-void vcin(vector<T> &v){
-    for (int i = 0; i < int(v.size()); ++i) cin >> v[i];
-    return;
-}
-
-template<class T, class U>
-void vcin(vector<T> &v, vector<U> &w){
-    for (int i = 0; i < int(v.size()); ++i) cin >> v[i] >> w[i];
-    return;
-}
-
-template<class T> void vcin(vector<vector<T>> &v){
-    for (int i = 0; i < int(v.size()); ++i) for (int j = 0; j < int(v[i].size()); ++j) cin >> v[i][j];
-    return;
-}
-
-template<class T> void vcout(vector<T> &v){
-    for (int i = 0; i < int(v.size()); ++i) {
-        cout << v[i] << " ";
-    }
-    cout << "\n";
-    return;
-}
-
-template<class T>
-void vcout(vector<vector<T>> &v){
-    for (int i = 0; i < int(v.size()); ++i) {
-        for (int j = 0; j < int(v[i].size()); ++j) {
-            cout << v[i][j] << " ";
-        }
-        cout << "\n";
-    } 
-    return;
-}
-
-// max and min
-template<class T, class U>
-bool chmax(T &a, U b){
-    if (a < b) {
-        a = b;
-        return true;
-    }
-    else{
-        return false;
-    }
-}
-
-template<class T, class U>
-bool chmin(T &a, U b){
-    if (a > b) {
-        a = b;
-        return true;
-    }
-    else{
-        return false;
-    }
-}
-
+template<class T> void vcin(vector<T> &v) { for (int i = 0; i < int(v.size()); ++i) cin >> v[i];}
+template<class T, class U> void vcin(vector<T> &v, vector<U> &w) { for (int i = 0; i < int(v.size()); ++i) cin >> v[i] >> w[i];}
+template<class T> void vcin(vector<vector<T>> &v) { for (int i = 0; i < int(v.size()); ++i) for (int j = 0; j < int(v[i].size()); ++j) cin >> v[i][j];}
+template<class T> void vcout(vector<T> &v) { for (int i = 0; i < int(v.size()); ++i) { cout << v[i] << " ";} cout << "\n";}
+template<class T> void vcout(vector<vector<T>> &v) { for (int i = 0; i < int(v.size()); ++i) { for (int j = 0; j < int(v[i].size()); ++j) { cout << v[i][j] << " ";}cout << "\n";}}
+template<class T, class U> bool chmax(T &a, U b) { if (a < b) {a = b; return true;} else { return false;}}
+template<class T, class U> bool chmin(T &a, U b) { if (a > b) {a = b; return true;} else { return false;}}
 void Init(){
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
     cout << fixed << setprecision(15);
 }
 
-void solve(){
+void solve() {
+
 }
 
 int main(){
     Init();
     // ll t = 1;
     ll t;
-    cin>>t;
-    while(t--){
+    cin >> t;
+    while (t--) {
         solve();
     }
-    return 0;
 }
