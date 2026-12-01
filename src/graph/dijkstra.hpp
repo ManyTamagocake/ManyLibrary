@@ -26,6 +26,7 @@ public:
             int current_pos = current.second;
             long long current_dist = current.first;
             que.pop();
+            if (result[current_pos] < current_dist) continue;
             for (pair<int, long long> edge: _adj[current_pos]) {
                 int next_pos = edge.first;
                 long long next_dist = current_dist + edge.second;
